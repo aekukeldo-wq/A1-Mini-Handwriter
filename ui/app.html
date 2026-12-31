@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A1 Mini Handwriter v3.2 — Studio</title>
+<style>
+  :root {
+    --font: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b0f19;
+    --bg-canvas: #0d1322;
+    --canvas-dot: rgba(148, 163, 184, 0.14);
+    --sidebar: #0f1626;
+    --surface: #141c2f;
+    --surface-2: #1a243d;
+    --surface-hover: #212e4d;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.24);
+    --text: #f1f5f9;
+    --text-soft: #cbd5e1;
+    --muted: #8b9bb4;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --accent-text: #34d399;
+    --blue: #3b82f6;
+    --blue-hover: #2563eb;
+    --blue-soft: rgba(59, 130, 246, 0.16);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.16);
+    --danger-text: #fca5a5;
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.16);
+    --shadow-card: 0 8px 24px rgba(2, 6, 23, 0.35);
+    --shadow-sheet: 0 18px 46px rgba(0, 0, 0, 0.55);
+    --input-bg: #0d1322;
+    --scrollbar-thumb: rgba(148, 163, 184, 0.22);
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-canvas: #e8eef5;
+    --canvas-dot: rgba(71, 85, 105, 0.15);
+    --sidebar: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-hover: #eef2f7;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.16);
+    --text: #0f172a;
+    --text-soft: #334155;
+    --muted: #64748b;
+    --accent: #059669;
+    --accent-hover: #047857;
+    --accent-soft: rgba(16, 185, 129, 0.12);
+    --accent-text: #047857;
+    --blue: #2563eb;
+    --blue-hover: #1d4ed8;
+    --blue-soft: rgba(37, 99, 235, 0.11);
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.1);
+    --danger-text: #b91c1c;
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+    --shadow-sheet: 0 18px 40px rgba(15, 23, 42, 0.16);
+    --input-bg: #f8fafc;
+    --scrollbar-thumb: rgba(15, 23, 42, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 236px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px;
+    gap: 18px;
+    z-index: 10;
+    transition: background var(--transition), border-color var(--transition);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 6px;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 55%, #0ea5e9 100%);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .brand-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .ver-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all var(--transition);
+  }
+
+  .nav-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .nav-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-color: rgba(16, 185, 129, 0.25);
+  }
+
+  .sidebar-spacer { flex: 1; }
+
+  .sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mode-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .mode-pill.safe {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-color: rgba(16, 185, 129, 0.26);
+  }
+
+  .mode-pill.live {
+    background: var(--danger-soft);
+    color: var(--danger-text);
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  .mode-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  }
+  .mode-pill.live .mode-dot {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+  }
+
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all var(--transition);
+  }
+
+  .theme-toggle:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .switch-track {
+    width: 36px;
+    height: 20px;
+    border-radius: 99px;
+    background: var(--surface-hover);
+    border: 1px solid var(--border-strong);
+    position: relative;
+    transition: all var(--transition);
+  }
+  .switch-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: transform var(--transition);
+  }
+  [data-theme="light"] .switch-thumb {
+    transform: translateX(16px);
+  }
+
+  /* Main content */
+  .main-area {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .view {
+    display: none;
+    height: 100%;
+    width: 100%;
+    animation: fadeIn 0.2s ease;
+  }
+  .view.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Tab 1: Workspace */
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    width: 100%;
+    height: 100%;
+  }
+
+  .controls-pane {
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    box-shadow: var(--shadow-card);
+    transition: background var(--transition), border-color var(--transition);
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  textarea, select, input[type="number"], input[type="text"] {
+    font-family: inherit;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+  }
+
+  textarea:focus, select:focus, input[type="number"]:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  #homeworkText {
+    width: 100%;
+    min-height: 132px;
+    resize: vertical;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .select-full {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .param-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .param-cell label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+
+  .param-cell input {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: var(--mono);
+  }
+
+  /* Range sliders */
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 9px;
+  }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--text-soft);
+  }
+  .slider-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--accent-text);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--surface-hover);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-hover); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-blue {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+  .btn-blue:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Right preview studio */
+  .studio-pane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(var(--canvas-dot) 1.1px, transparent 1.1px);
+    background-size: 20px 20px;
+    overflow: hidden;
+  }
+
+  .studio-toolbar {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .floating-bar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    transition: background var(--transition), color var(--transition);
+  }
+  .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+  #previewCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #previewCanvas:active { cursor: grabbing; }
+
+  .studio-footer {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .stats-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-soft);
+  }
+
+  .status-pill {
+    pointer-events: auto;
+    padding: 8px 13px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-text);
+    max-width: 48%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-pill.warn { color: var(--warn); background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.35); }
+  .status-pill.err { color: var(--danger-text); background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.35); }
+
+  /* Tab 2: Handwriting Studio */
+  .glyph-view {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 18px;
+    width: 100%;
+    height: 100%;
+  }
+
+  .char-palette {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-top: 8px;
+  }
+
+  .char-tile {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    transition: all var(--transition);
+  }
+  .char-tile:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  .char-tile.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .char-tile .var-count {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-size: 9px;
+    opacity: 0.7;
+  }
+
+  .glyph-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 100%;
+  }
+
+  .glyph-canvas-wrap {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    padding: 8px;
+    box-shadow: var(--shadow-sheet);
+    border: 1px solid var(--border);
+  }
+
+  #glyphCanvas {
+    display: block;
+    border-radius: 10px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .glyph-preview-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  /* Tab 3: Printer Settings */
+  .settings-view {
+    padding: 24px;
+    overflow-y: auto;
+    width: 100%;
+    display: block;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(300px, 1fr));
+    gap: 16px;
+    max-width: 1040px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .setting-row:last-child { margin-bottom: 0; }
+  .setting-row label { font-size: 13px; color: var(--text-soft); }
+  .setting-row input[type="number"] {
+    width: 108px;
+    padding: 7px 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 13px;
+    color: var(--text-soft);
+    cursor: pointer;
+  }
+  .check-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .safety-banner {
+    margin-top: 10px;
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    background: var(--danger-soft);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    color: var(--danger-text);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hidden-file { display: none; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+          <path d="M2 2l7.586 7.586"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">A1 Handwriter</div>
+        <div class="brand-sub"><span>Bambu A1 mini</span><span class="ver-pill">v3.2</span></div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="workspace">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Тетрадь и текст
+      </button>
+      <button class="nav-btn" data-tab="glyphs">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+        Мой почерк
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Настройки A1 mini
+      </button>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+      <div id="modePill" class="mode-pill safe" title="Нажми, чтобы переключить DRY RUN">
+        <span class="mode-dot"></span>
+        <span id="modePillText">DRY RUN: ВКЛ</span>
+      </div>
+      <button id="themeToggle" class="theme-toggle">
+        <span id="themeLabel">Тёмная тема</span>
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main area -->
+  <main class="main-area">
+    <!-- TAB 1: WORKSPACE -->
+    <section id="view-workspace" class="view active">
+      <div class="workspace-grid">
+        <div class="controls-pane">
+          <div class="card">
+            <div class="card-title">
+              <span>Текст домашки</span>
+              <span style="display:flex;align-items:center;gap:8px;">
+                <button id="btnInsertSample" class="btn" style="padding:3px 8px;font-size:10.5px;text-transform:none;letter-spacing:0;" title="Вставить сохранённый тестовый текст">Тестовый текст</button>
+                <span id="charCountLbl" style="font-family:var(--mono)"></span>
+              </span>
+            </div>
+            <textarea id="homeworkText" spellcheck="false">Домашняя работа
+Задание 1.
+Привет! Это тестовый прогон
+на Bambu Lab A1 mini в тетрадке.
+2 + 2 * 2 = 6
+Проверка: ё, й, ж, щ, ф, д, у.</textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Лист и разметка</span></div>
+            <select id="paperPreset" class="select-full"></select>
+            <div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;">
+              <button id="btnAlignTop" class="btn" style="flex:1;padding:5px 7px;font-size:11px;" title="Прижать верх листа к дальнему краю Y=180">К дальн.</button>
+              <button id="btnAlignCenter" class="btn" style="flex:1;padding:5px 7px;font-size:11px;" title="Отцентрировать лист на столе">По центру</button>
+              <button id="btnAlignFront" class="btn" style="flex:1;padding:5px 7px;font-size:11px;" title="Прижать к левому ближнему углу (0,0)">К углу 0,0</button>
+            </div>
+            <div class="param-grid">
+              <div class="param-cell"><label>Буквы, мм</label><input id="inFontH" type="number" step="0.1" min="2" max="12" /></div>
+              <div class="param-cell"><label>Строка, мм</label><input id="inLineSp" type="number" step="0.5" min="4" max="20" /></div>
+              <div class="param-cell"><label>Интервал</label><input id="inLetterSp" type="number" step="0.05" min="0.8" max="2.0" /></div>
+              <div class="param-cell"><label>Слева, мм</label><input id="inMarginL" type="number" step="1" min="2" max="50" /></div>
+              <div class="param-cell"><label>Поле, мм</label><input id="inMarginR" type="number" step="1" min="2" max="50" /></div>
+              <div class="param-cell"><label>Сверху, мм</label><input id="inMarginT" type="number" step="1" min="2" max="50" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Живой почерк (Humanize)</span></div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Наклон</span><span id="valSlant" class="slider-val">6°</span></div>
+              <input id="slSlant" type="range" min="-15" max="25" step="1" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Дрожание XY</span><span id="valJitter" class="slider-val">0.12 мм</span></div>
+              <input id="slJitter" type="range" min="0" max="0.6" step="0.02" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Разброс размера</span><span id="valScale" class="slider-val">3%</span></div>
+              <input id="slScale" type="range" min="0" max="12" step="1" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Волна строки</span><span id="valWave" class="slider-val">0.15 мм</span></div>
+              <input id="slWave" type="range" min="0" max="0.8" step="0.05" />
+            </div>
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);">
+                <span>Вариант:</span>
+                <input id="inSeed" type="number" min="1" max="9999" style="width:66px;padding:5px 7px;font-family:var(--mono);font-size:12px;" />
+              </div>
+              <button id="btnShuffle" class="btn">Перемешать</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Экспорт для A1 mini</span></div>
+            <div class="btn-grid" style="margin-bottom:8px;">
+              <button id="btnExportP1" class="btn btn-primary">part1.gcode (верх)</button>
+              <button id="btnExportP2" class="btn btn-blue">part2.gcode (низ)</button>
+            </div>
+            <div class="btn-grid">
+              <button id="btnExportAll" class="btn">Весь лист (.gcode)</button>
+              <button id="btnExportSvg" class="btn">Сохранить SVG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-pane">
+          <div class="studio-toolbar">
+            <div class="floating-bar">
+              <button class="seg-btn active" data-mode="all">Весь лист</button>
+              <button class="seg-btn" data-mode="part1">Часть 1</button>
+              <button class="seg-btn" data-mode="part2">Часть 2 (+сдвиг)</button>
+              <span style="width:1px;height:18px;background:var(--border);margin:0 4px;"></span>
+              <button id="btnToggleTravel" class="seg-btn">Перелёты</button>
+            </div>
+            <div class="floating-bar">
+              <button id="btnZoomOut" class="icon-btn" title="Уменьшить">−</button>
+              <span id="zoomLbl" style="font-family:var(--mono);font-size:11.5px;min-width:44px;text-align:center;color:var(--text-soft)">100%</span>
+              <button id="btnZoomIn" class="icon-btn" title="Увеличить">+</button>
+              <button id="btnZoomReset" class="seg-btn">Сброс</button>
+            </div>
+          </div>
+
+          <canvas id="previewCanvas"></canvas>
+
+          <div class="studio-footer">
+            <div class="stats-pill" id="statsBar">Штрихов: 0 • 0 мм • ≈ 0 мин</div>
+            <div class="status-pill" id="statusPill">Готово</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HANDWRITING -->
+    <section id="view-glyphs" class="view">
+      <div class="glyph-view">
+        <div class="card char-palette">
+          <div class="card-title"><span>Символы</span><span id="glyphFilterCount" style="font-family:var(--mono)"></span></div>
+          <select id="charFilter" class="select-full" style="margin-bottom:4px;">
+            <option value="all">Все символы</option>
+            <option value="ru_low">Русские строчные</option>
+            <option value="ru_up">Русские заглавные</option>
+            <option value="digits">Цифры и знаки</option>
+            <option value="latin">Латиница</option>
+          </select>
+          <div id="charGrid" class="char-grid"></div>
+        </div>
+
+        <div class="card glyph-editor">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px;">
+            <div>
+              <div id="glyphHeader" style="font-size:18px;font-weight:700;">Символ «а»</div>
+              <div id="glyphSub" style="font-size:12px;color:var(--muted);">Вариант 1 из 1 • рисуй мышкой прямо на сетке</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="btnPrevVar" class="btn">←</button>
+              <button id="btnNextVar" class="btn">→</button>
+              <button id="btnAddVar" class="btn btn-primary">+ Вариант</button>
+            </div>
+          </div>
+
+          <div class="glyph-canvas-wrap">
+            <canvas id="glyphCanvas" width="430" height="430"></canvas>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button id="btnUndoStroke" class="btn">Отменить штрих</button>
+            <button id="btnClearVar" class="btn">Очистить</button>
+            <button id="btnDelVar" class="btn">Удалить вариант</button>
+            <button id="btnSaveProfile" class="btn btn-primary">Сохранить почерк (.json)</button>
+            <button id="btnLoadProfile" class="btn btn-blue">Загрузить (.json)</button>
+            <input id="fileLoadProfile" class="hidden-file" type="file" accept=".json" />
+          </div>
+
+          <div class="glyph-preview-strip">
+            <span style="font-size:11.5px;color:var(--muted);">Красная линия — низ строки • Синяя — верх строчных • Зелёная — верх заглавных</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="settings-view">
+        <h2 style="margin:0 0 16px;font-size:20px;font-weight:700;letter-spacing:-0.02em;">Настройки Bambu Lab A1 mini</h2>
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-title"><span>Стол и бумага (мм)</span></div>
+            <div class="setting-row"><label>Ширина стола X</label><input id="setBedW" type="number" step="1" /></div>
+            <div class="setting-row"><label>Глубина стола Y</label><input id="setBedH" type="number" step="1" /></div>
+            <div class="setting-row"><label>Ширина листа</label><input id="setPaperW" type="number" step="1" /></div>
+            <div class="setting-row"><label>Высота листа</label><input id="setPaperH" type="number" step="1" /></div>
+            <div class="setting-row"><label>Позиция бумаги X</label><input id="setOriginX" type="number" step="0.5" /></div>
+            <div class="setting-row"><label>Позиция бумаги Y (от низа стола)</label><input id="setOriginY" type="number" step="0.5" /></div>
+            <div class="setting-row"><label>Смещение ручки X (от сопла)</label><input id="setOffX" type="number" step="0.1" /></div>
+            <div class="setting-row"><label>Смещение ручки Y (от сопла)</label><input id="setOffY" type="number" step="0.1" /></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Высоты ручки Z и скорости</span></div>
+            <div class="setting-row"><label>Z рисования (контакт, > 0)</label><input id="setZDraw" type="number" step="0.1" /></div>
+            <div class="setting-row"><label>Z подъёма (перелёт)</label><input id="setZTravel" type="number" step="0.5" /></div>
+            <div class="setting-row"><label>Доп. подъём старт/финал</label><input id="setZSafe" type="number" step="1" /></div>
+            <div class="setting-row"><label>Скорость письма (мм/мин)</label><input id="setSpDraw" type="number" step="100" /></div>
+            <div class="setting-row"><label>Скорость перелёта (мм/мин)</label><input id="setSpTravel" type="number" step="200" /></div>
+            <div class="setting-row"><label>Скорость оси Z (мм/мин)</label><input id="setSpZ" type="number" step="100" /></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Разбиение тетрадки (2 прохода)</span></div>
+            <label class="check-row"><input id="setSplitEn" type="checkbox" /> Авто-разбиение на part1.gcode и part2.gcode</label>
+            <div class="setting-row"><label>Высота part1 (от верха, мм)</label><input id="setSplitY" type="number" step="5" /></div>
+            <div class="setting-row"><label>Сдвиг тетради по рельсам (мм)</label><input id="setRailShift" type="number" step="5" /></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Безопасность</span></div>
+            <label class="check-row"><input id="setDryRun" type="checkbox" /> DRY RUN — сухой прогон в воздухе</label>
+            <label class="check-row"><input id="setDisHeat" type="checkbox" /> Выключить нагрев и обдув (M104/M140/M106 S0)</label>
+            <label class="check-row"><input id="setDisRunout" type="checkbox" /> Отключить датчик филамента (M412 S0)</label>
+            <label class="check-row"><input id="setHomeXY" type="checkbox" /> Добавлять G28 X Y в начало (осторожно!)</label>
+            <div class="safety-banner">
+              <b>Правило безопасности:</b> сначала сделай Home с экрана принтера <b>БЕЗ ручки</b>, потом ставь подпружиненный держатель. Первый запуск всегда делай с включённым <b>DRY RUN</b>.
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;max-width:1040px;">
+          <div class="card-title"><span>Шаблон тестового текста (автосохранение)</span><button id="btnResetSample" class="btn" style="padding:3px 8px;font-size:10.5px;text-transform:none;letter-spacing:0;">Сбросить стандартный</button></div>
+          <textarea id="inSampleText" spellcheck="false" style="width:100%;min-height:92px;resize:vertical;padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.5;"></textarea>
+          <div style="margin-top:6px;font-size:11.5px;color:var(--muted);">Этот текст вставляется кнопкой «Тестовый текст» на главной вкладке. Сам текст домашки теперь тоже сохраняется автоматически.</div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+          <button id="btnSaveCfg" class="btn btn-primary">Сохранить настройки</button>
+          <button id="btnCalibGcode" class="btn btn-blue">Скачать тест калибровки 20×20 мм (.gcode)</button>
+          <button id="btnResetCfg" class="btn">Сбросить по умолчанию</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const APP_VERSION = "3.2";
+  const STORAGE_CFG = "a1mini_hw_cfg_v3";
+  const STORAGE_GLYPHS = "a1mini_hw_glyphs_v3";
+  const STORAGE_THEME = "a1mini_hw_theme_v3";
+  const STORAGE_TEXT = "a1mini_hw_text_v3";
+  const STORAGE_SAMPLE_TEXT = "a1mini_hw_sample_text_v3";
+  const DEFAULT_SAMPLE_TEXT = [
+    "Домашняя работа",
+    "Задание 1.",
+    "Привет! Это тестовый прогон",
+    "на Bambu Lab A1 mini в тетрадке.",
+    "2 + 2 * 2 = 6",
+    "Проверка: ё, й, ж, щ, ф, д, у.",
+  ].join("\n");
+
+  const DEFAULT_CFG = {
+    bed_w: 180,
+    bed_h: 180,
+    paper_preset: "cell10",
+    paper_w: 165,
+    paper_h: 205,
+    grid_type: "cell",
+    grid_step_mm: 5,
+    margin_left: 12,
+    margin_right: 22,
+    margin_top: 15,
+    margin_bottom: 12,
+    paper_origin_x: 7.5,
+    paper_origin_y: -25,
+    pen_offset_x: 0,
+    pen_offset_y: 0,
+    z_draw: 8.0,
+    z_travel: 12.0,
+    z_safe_extra: 15.0,
+    speed_draw: 1800,
+    speed_travel: 6000,
+    speed_z: 900,
+    font_height_mm: 3.8,
+    line_spacing_mm: 10.0,
+    letter_spacing: 1.22,
+    word_spacing: 0.72,
+    slant_deg: 6,
+    jitter_xy_mm: 0.12,
+    jitter_scale_pct: 3,
+    baseline_wave_mm: 0.15,
+    word_space_jitter: 0.12,
+    random_seed: 42,
+    split_enabled: true,
+    split_y_mm: 160,
+    rail_shift_mm: 45,
+    dry_run: true,
+    emit_home_xy: false,
+    disable_heaters: true,
+    disable_runout: true,
+  };
+
+  const PRESETS = {
+    cell10: { name: "Тетрадь клетка 5×5 (через клетку, 10 мм)", pw: 165, ph: 205, gtype: "cell", gstep: 5, lsp: 10, fh: 3.8, ml: 12, mr: 22 },
+    cell6:  { name: "Тетрадь клетка 5×5 (в каждую, 6 мм)", pw: 165, ph: 205, gtype: "cell", gstep: 5, lsp: 6, fh: 3.2, ml: 12, mr: 22 },
+    lined8: { name: "Тетрадь линейка 8 мм (165×205)", pw: 165, ph: 205, gtype: "lined", gstep: 8, lsp: 8, fh: 4.5, ml: 12, mr: 22 },
+    a5:     { name: "Лист A5 (148×210)", pw: 148, ph: 210, gtype: "blank", gstep: 5, lsp: 8, fh: 4.4, ml: 12, mr: 12 },
+    sq180:  { name: "Поле A1 mini (180×180)", pw: 180, ph: 180, gtype: "cell", gstep: 5, lsp: 8, fh: 4.0, ml: 10, mr: 10 },
+  };
+
+  function buildDefaultGlyphs() {
+    const raw = {
+      "0": [[[0.25,0.95],[0.09,0.76],[0.07,0.24],[0.25,0],[0.44,0.22],[0.46,0.75],[0.25,0.95]]],
+      "1": [[[0.10,0.72],[0.30,0.95],[0.30,0]],[[0.12,0],[0.46,0]]],
+      "2": [[[0.08,0.75],[0.22,0.95],[0.42,0.92],[0.48,0.70],[0.36,0.45],[0.06,0],[0.50,0]]],
+      "3": [[[0.08,0.80],[0.24,0.95],[0.44,0.86],[0.44,0.60],[0.24,0.50]],[[0.24,0.50],[0.46,0.38],[0.46,0.12],[0.26,0],[0.06,0.12]]],
+      "4": [[[0.42,0],[0.42,0.95],[0.05,0.32],[0.52,0.32]]],
+      "5": [[[0.46,0.95],[0.12,0.95],[0.10,0.54],[0.30,0.58],[0.48,0.42],[0.48,0.14],[0.28,0],[0.07,0.12]]],
+      "6": [[[0.44,0.88],[0.28,0.96],[0.10,0.72],[0.07,0.25],[0.25,0],[0.46,0.16],[0.45,0.42],[0.26,0.52],[0.08,0.36]]],
+      "7": [[[0.06,0.95],[0.50,0.95],[0.18,0]],[[0.14,0.48],[0.42,0.48]]],
+      "8": [[[0.27,0.50],[0.10,0.66],[0.14,0.88],[0.28,0.96],[0.44,0.86],[0.46,0.66],[0.27,0.50],[0.08,0.34],[0.08,0.12],[0.27,0],[0.47,0.12],[0.47,0.34],[0.27,0.50]]],
+      "9": [[[0.45,0.58],[0.26,0.48],[0.08,0.60],[0.08,0.84],[0.27,0.96],[0.45,0.84],[0.47,0.28],[0.28,0],[0.10,0.08]]],
+      ".": [[[0.10,0.06],[0.14,0.02],[0.10,0]]],
+      ",": [[[0.14,0.08],[0.14,-0.04],[0.06,-0.18]]],
+      "!": [[[0.14,0.95],[0.14,0.24]],[[0.14,0.07],[0.14,0]]],
+      "?": [[[0.08,0.78],[0.22,0.95],[0.42,0.90],[0.46,0.68],[0.26,0.48],[0.26,0.26]],[[0.26,0.07],[0.26,0]]],
+      ":": [[[0.12,0.56],[0.12,0.49]],[[0.12,0.09],[0.12,0.02]]],
+      ";": [[[0.14,0.56],[0.14,0.49]],[[0.14,0.08],[0.14,-0.04],[0.06,-0.18]]],
+      "-": [[[0.06,0.34],[0.42,0.34]]],
+      "—": [[[0.04,0.34],[0.62,0.34]]],
+      "–": [[[0.04,0.34],[0.50,0.34]]],
+      "+": [[[0.24,0.58],[0.24,0.14]],[[0.04,0.36],[0.44,0.36]]],
+      "*": [[[0.24,0.62],[0.24,0.22]],[[0.06,0.52],[0.42,0.32]],[[0.42,0.52],[0.06,0.32]]],
+      "×": [[[0.08,0.54],[0.40,0.18]],[[0.40,0.54],[0.08,0.18]]],
+      "÷": [[[0.06,0.36],[0.44,0.36]],[[0.25,0.56],[0.25,0.50]],[[0.25,0.22],[0.25,0.16]]],
+      "=": [[[0.06,0.46],[0.46,0.46]],[[0.06,0.24],[0.46,0.24]]],
+      "/": [[[0.06,-0.08],[0.42,0.95]]],
+      "(": [[[0.26,0.98],[0.12,0.70],[0.10,0.32],[0.24,-0.10]]],
+      ")": [[[0.08,0.98],[0.22,0.70],[0.24,0.32],[0.10,-0.10]]],
+      "«": [[[0.24,0.52],[0.08,0.34],[0.24,0.16]],[[0.42,0.52],[0.26,0.34],[0.42,0.16]]],
+      "»": [[[0.08,0.52],[0.24,0.34],[0.08,0.16]],[[0.26,0.52],[0.42,0.34],[0.26,0.16]]],
+      '"': [[[0.10,0.95],[0.10,0.68]],[[0.26,0.95],[0.26,0.68]]],
+      "№": [[[0.06,0],[0.06,0.95],[0.42,0],[0.42,0.95]],[[0.58,0.85],[0.50,0.70],[0.58,0.55],[0.68,0.70],[0.58,0.85]],[[0.48,0.42],[0.70,0.42]]],
+      "%": [[[0.08,0],[0.48,0.95]],[[0.14,0.86],[0.06,0.74],[0.14,0.62],[0.22,0.74],[0.14,0.86]],[[0.42,0.30],[0.34,0.18],[0.42,0.06],[0.50,0.18],[0.42,0.30]]],
+      "•": [[[0.16,0.38],[0.24,0.32],[0.16,0.26],[0.08,0.32],[0.16,0.38]]],
+      "А": [[[0.04,0],[0.28,0.96],[0.52,0]],[[0.12,0.34],[0.44,0.34]]],
+      "Б": [[[0.46,0.95],[0.08,0.95],[0.08,0],[0.38,0],[0.50,0.16],[0.50,0.38],[0.36,0.52],[0.08,0.52]]],
+      "В": [[[0.08,0],[0.08,0.95],[0.36,0.95],[0.48,0.80],[0.48,0.62],[0.34,0.50],[0.08,0.50]],[[0.34,0.50],[0.50,0.38],[0.50,0.14],[0.36,0],[0.08,0]]],
+      "Г": [[[0.08,0],[0.08,0.95],[0.48,0.95]]],
+      "Д": [[[0.04,-0.14],[0.04,0.08],[0.54,0.08],[0.54,-0.14]],[[0.12,0.08],[0.18,0.95],[0.44,0.95],[0.46,0.08]]],
+      "Е": [[[0.48,0.95],[0.08,0.95],[0.08,0],[0.48,0]],[[0.08,0.50],[0.38,0.50]]],
+      "Ё": [[[0.48,0.95],[0.08,0.95],[0.08,0],[0.48,0]],[[0.08,0.50],[0.38,0.50]],[[0.18,1.12],[0.18,1.07]],[[0.36,1.12],[0.36,1.07]]],
+      "Ж": [[[0.32,0.95],[0.32,0]],[[0.04,0.95],[0.32,0.48],[0.04,0]],[[0.60,0.95],[0.32,0.48],[0.60,0]]],
+      "З": [[[0.08,0.80],[0.24,0.95],[0.44,0.86],[0.44,0.60],[0.24,0.50]],[[0.24,0.50],[0.48,0.36],[0.48,0.12],[0.26,0],[0.06,0.14]]],
+      "И": [[[0.08,0.95],[0.08,0],[0.50,0.95],[0.50,0]]],
+      "Й": [[[0.08,0.95],[0.08,0],[0.50,0.95],[0.50,0]],[[0.18,1.12],[0.29,1.04],[0.40,1.12]]],
+      "К": [[[0.08,0.95],[0.08,0]],[[0.48,0.95],[0.08,0.46],[0.50,0]]],
+      "Л": [[[0.04,0],[0.14,0.12],[0.26,0.95],[0.48,0.95],[0.48,0]]],
+      "М": [[[0.06,0],[0.06,0.95],[0.32,0.25],[0.58,0.95],[0.58,0]]],
+      "Н": [[[0.08,0.95],[0.08,0]],[[0.50,0.95],[0.50,0]],[[0.08,0.50],[0.50,0.50]]],
+      "О": [[[0.29,0.96],[0.10,0.78],[0.06,0.32],[0.28,0],[0.50,0.26],[0.52,0.74],[0.29,0.96]]],
+      "П": [[[0.08,0],[0.08,0.95],[0.50,0.95],[0.50,0]]],
+      "Р": [[[0.08,0],[0.08,0.95],[0.36,0.95],[0.48,0.80],[0.48,0.58],[0.36,0.46],[0.08,0.46]]],
+      "С": [[[0.50,0.80],[0.34,0.96],[0.14,0.82],[0.06,0.44],[0.14,0.12],[0.34,0],[0.50,0.16]]],
+      "Т": [[[0.04,0.95],[0.54,0.95]],[[0.29,0.95],[0.29,0]]],
+      "У": [[[0.06,0.95],[0.28,0.36],[0.52,0.95]],[[0.28,0.36],[0.18,-0.02],[0.08,-0.08]]],
+      "Ф": [[[0.32,1.0],[0.32,-0.06]],[[0.32,0.84],[0.10,0.72],[0.06,0.48],[0.14,0.28],[0.32,0.24],[0.52,0.28],[0.58,0.48],[0.52,0.72],[0.32,0.84]]],
+      "Х": [[[0.06,0.95],[0.50,0]],[[0.50,0.95],[0.06,0]]],
+      "Ц": [[[0.08,0.95],[0.08,0.06],[0.50,0.06],[0.50,0.95]],[[0.48,0.06],[0.58,0.06],[0.58,-0.18]]],
+      "Ч": [[[0.08,0.95],[0.08,0.56],[0.24,0.44],[0.48,0.48]],[[0.48,0.95],[0.48,0]]],
+      "Ш": [[[0.06,0.95],[0.06,0],[0.58,0],[0.58,0.95]],[[0.32,0.95],[0.32,0]]],
+      "Щ": [[[0.06,0.95],[0.06,0.06],[0.58,0.06],[0.58,0.95]],[[0.32,0.95],[0.32,0.06]],[[0.56,0.06],[0.64,0.06],[0.64,-0.18]]],
+      "Ъ": [[[0.04,0.95],[0.18,0.95],[0.18,0],[0.40,0],[0.52,0.16],[0.52,0.36],[0.40,0.50],[0.18,0.50]]],
+      "Ы": [[[0.08,0.95],[0.08,0],[0.32,0],[0.44,0.16],[0.44,0.38],[0.32,0.52],[0.08,0.52]],[[0.58,0.95],[0.58,0]]],
+      "Ь": [[[0.08,0.95],[0.08,0],[0.36,0],[0.48,0.16],[0.48,0.38],[0.36,0.52],[0.08,0.52]]],
+      "Э": [[[0.08,0.80],[0.26,0.96],[0.46,0.80],[0.52,0.46],[0.44,0.14],[0.24,0],[0.08,0.16]],[[0.24,0.50],[0.50,0.50]]],
+      "Ю": [[[0.06,0.95],[0.06,0]],[[0.06,0.48],[0.24,0.48]],[[0.44,0.94],[0.26,0.76],[0.24,0.28],[0.44,0],[0.62,0.26],[0.62,0.76],[0.44,0.94]]],
+      "Я": [[[0.50,0],[0.50,0.95],[0.22,0.95],[0.10,0.80],[0.10,0.58],[0.24,0.48],[0.50,0.48]],[[0.28,0.48],[0.06,0]]],
+      "а": [[[0.42,0.54],[0.28,0.62],[0.12,0.50],[0.06,0.24],[0.16,0.02],[0.34,0.08],[0.42,0.54]],[[0.42,0.54],[0.42,0.04],[0.50,0.06]]],
+      "б": [[[0.44,0.92],[0.24,0.96],[0.10,0.74],[0.06,0.26],[0.18,0],[0.38,0.06],[0.44,0.32],[0.32,0.52],[0.12,0.44]]],
+      "в": [[[0.08,0],[0.08,0.92],[0.28,0.96],[0.38,0.80],[0.30,0.58],[0.10,0.50]],[[0.10,0.50],[0.34,0.44],[0.44,0.26],[0.34,0.02],[0.12,0]]],
+      "г": [[[0.08,0],[0.08,0.60],[0.38,0.60]]],
+      "д": [[[0.40,0.54],[0.24,0.62],[0.08,0.44],[0.08,0.12],[0.24,0],[0.40,0.16],[0.40,0.58]],[[0.40,0.58],[0.40,-0.18],[0.26,-0.30],[0.12,-0.20],[0.20,-0.04],[0.46,0.06]]],
+      "е": [[[0.08,0.30],[0.40,0.36],[0.40,0.54],[0.26,0.62],[0.10,0.48],[0.08,0.18],[0.24,0],[0.44,0.10]]],
+      "ё": [[[0.08,0.30],[0.40,0.36],[0.40,0.54],[0.26,0.62],[0.10,0.48],[0.08,0.18],[0.24,0],[0.44,0.10]],[[0.16,0.80],[0.16,0.74]],[[0.32,0.80],[0.32,0.74]]],
+      "ж": [[[0.28,0.60],[0.28,0]],[[0.04,0.60],[0.28,0.30],[0.04,0]],[[0.52,0.60],[0.28,0.30],[0.52,0]]],
+      "з": [[[0.08,0.52],[0.24,0.62],[0.38,0.52],[0.34,0.34],[0.18,0.30]],[[0.18,0.30],[0.40,0.22],[0.40,-0.16],[0.24,-0.30],[0.08,-0.18],[0.18,-0.04]]],
+      "и": [[[0.08,0.60],[0.08,0.04],[0.22,0.02],[0.42,0.60],[0.42,0.04],[0.50,0.08]]],
+      "й": [[[0.08,0.60],[0.08,0.04],[0.22,0.02],[0.42,0.60],[0.42,0.04],[0.50,0.08]],[[0.16,0.80],[0.26,0.73],[0.36,0.80]]],
+      "к": [[[0.08,0.60],[0.08,0]],[[0.42,0.60],[0.10,0.28],[0.44,0]]],
+      "л": [[[0.02,0.06],[0.14,0.02],[0.24,0.60],[0.42,0.60],[0.42,0.02],[0.50,0.06]]],
+      "м": [[[0.02,0.06],[0.12,0.04],[0.20,0.60],[0.34,0.14],[0.50,0.60],[0.52,0.04],[0.58,0.06]]],
+      "н": [[[0.08,0.60],[0.08,0]],[[0.42,0.60],[0.42,0]],[[0.08,0.32],[0.42,0.32]]],
+      "о": [[[0.24,0.62],[0.08,0.48],[0.06,0.18],[0.22,0],[0.40,0.14],[0.42,0.48],[0.24,0.62]]],
+      "п": [[[0.08,0],[0.08,0.60],[0.42,0.60],[0.42,0],[0.48,0.04]]],
+      "р": [[[0.08,-0.30],[0.08,0.60]],[[0.08,0.48],[0.24,0.62],[0.40,0.50],[0.42,0.20],[0.26,0],[0.08,0.12]]],
+      "с": [[[0.42,0.50],[0.28,0.62],[0.12,0.50],[0.06,0.22],[0.18,0],[0.38,0.08],[0.44,0.16]]],
+      "т": [[[0.04,0.60],[0.48,0.60]],[[0.26,0.60],[0.26,0]]],
+      "у": [[[0.08,0.60],[0.10,0.14],[0.26,0.04],[0.42,0.60]],[[0.42,0.60],[0.40,-0.18],[0.24,-0.30],[0.10,-0.20],[0.22,-0.02]]],
+      "ф": [[[0.28,0.68],[0.28,-0.30]],[[0.28,0.56],[0.10,0.46],[0.06,0.24],[0.16,0.06],[0.28,0.06],[0.44,0.06],[0.50,0.24],[0.44,0.46],[0.28,0.56]]],
+      "х": [[[0.06,0.60],[0.42,0]],[[0.42,0.60],[0.06,0]]],
+      "ц": [[[0.08,0.60],[0.08,0.04],[0.42,0.04],[0.42,0.60]],[[0.42,0.04],[0.46,-0.18],[0.36,-0.28]]],
+      "ч": [[[0.08,0.60],[0.08,0.34],[0.22,0.26],[0.40,0.32]],[[0.42,0.60],[0.42,0.02],[0.48,0.06]]],
+      "ш": [[[0.06,0.60],[0.06,0.04],[0.28,0.04],[0.28,0.60]],[[0.28,0.04],[0.50,0.04],[0.50,0.60],[0.50,0.04],[0.56,0.06]]],
+      "щ": [[[0.06,0.60],[0.06,0.04],[0.28,0.04],[0.28,0.60]],[[0.28,0.04],[0.50,0.04],[0.50,0.60]],[[0.50,0.04],[0.54,-0.18],[0.42,-0.28]]],
+      "ъ": [[[0.02,0.60],[0.14,0.60],[0.14,0.02],[0.34,0.02],[0.44,0.16],[0.38,0.34],[0.14,0.34]]],
+      "ы": [[[0.08,0.60],[0.08,0.02],[0.28,0.02],[0.38,0.18],[0.32,0.34],[0.08,0.34]],[[0.50,0.60],[0.50,0.02],[0.56,0.06]]],
+      "ь": [[[0.08,0.60],[0.08,0.02],[0.32,0.02],[0.42,0.18],[0.34,0.34],[0.08,0.34]]],
+      "э": [[[0.08,0.50],[0.24,0.62],[0.40,0.48],[0.42,0.22],[0.26,0],[0.08,0.12]],[[0.20,0.32],[0.40,0.32]]],
+      "ю": [[[0.06,0.60],[0.06,0]],[[0.06,0.30],[0.22,0.30]],[[0.38,0.60],[0.22,0.44],[0.22,0.14],[0.38,0],[0.54,0.16],[0.54,0.46],[0.38,0.60]]],
+      "я": [[[0.42,0.02],[0.42,0.60],[0.20,0.60],[0.08,0.48],[0.12,0.32],[0.42,0.32]],[[0.26,0.32],[0.06,0.02]]],
+      "a": [[[0.40,0.54],[0.26,0.62],[0.10,0.48],[0.08,0.18],[0.22,0],[0.40,0.16],[0.40,0.56]],[[0.40,0.54],[0.40,0]]],
+      "b": [[[0.08,0.95],[0.08,0]],[[0.08,0.44],[0.26,0.60],[0.42,0.44],[0.42,0.16],[0.24,0],[0.08,0.12]]],
+      "c": [[[0.42,0.50],[0.26,0.62],[0.10,0.48],[0.08,0.16],[0.24,0],[0.42,0.14]]],
+      "d": [[[0.42,0.95],[0.42,0]],[[0.42,0.44],[0.24,0.60],[0.08,0.44],[0.08,0.14],[0.24,0],[0.42,0.14]]],
+      "e": [[[0.08,0.30],[0.42,0.34],[0.40,0.52],[0.26,0.62],[0.10,0.48],[0.08,0.18],[0.24,0],[0.42,0.10]]],
+      "f": [[[0.36,0.92],[0.22,0.96],[0.16,0.78],[0.16,0]],[[0.06,0.56],[0.32,0.56]]],
+      "g": [[[0.42,0.56],[0.24,0.62],[0.08,0.44],[0.08,0.14],[0.24,0],[0.42,0.14]],[[0.42,0.56],[0.42,-0.18],[0.26,-0.30],[0.10,-0.18]]],
+      "h": [[[0.08,0.95],[0.08,0]],[[0.08,0.44],[0.24,0.60],[0.40,0.48],[0.40,0]]],
+      "i": [[[0.14,0.60],[0.14,0]],[[0.14,0.82],[0.14,0.75]]],
+      "j": [[[0.24,0.60],[0.24,-0.18],[0.12,-0.30],[0.04,-0.22]],[[0.24,0.82],[0.24,0.75]]],
+      "k": [[[0.08,0.95],[0.08,0]],[[0.40,0.60],[0.08,0.28],[0.42,0]]],
+      "l": [[[0.16,0.95],[0.16,0.04],[0.26,0]]],
+      "m": [[[0.06,0.60],[0.06,0]],[[0.06,0.48],[0.20,0.60],[0.30,0.44],[0.30,0]],[[0.30,0.48],[0.44,0.60],[0.54,0.44],[0.54,0]]],
+      "n": [[[0.08,0.60],[0.08,0]],[[0.08,0.46],[0.24,0.60],[0.40,0.46],[0.40,0]]],
+      "o": [[[0.24,0.62],[0.08,0.48],[0.06,0.18],[0.22,0],[0.40,0.14],[0.42,0.48],[0.24,0.62]]],
+      "p": [[[0.08,-0.30],[0.08,0.60]],[[0.08,0.48],[0.24,0.62],[0.42,0.48],[0.42,0.18],[0.24,0],[0.08,0.12]]],
+      "q": [[[0.42,0.56],[0.24,0.62],[0.08,0.44],[0.08,0.14],[0.24,0],[0.42,0.14]],[[0.42,0.56],[0.42,-0.30]]],
+      "r": [[[0.08,0.60],[0.08,0]],[[0.08,0.44],[0.22,0.60],[0.36,0.56]]],
+      "s": [[[0.40,0.52],[0.24,0.62],[0.10,0.50],[0.14,0.34],[0.36,0.24],[0.40,0.08],[0.22,0],[0.06,0.12]]],
+      "t": [[[0.18,0.88],[0.18,0.06],[0.32,0]],[[0.06,0.58],[0.34,0.58]]],
+      "u": [[[0.08,0.60],[0.08,0.14],[0.24,0],[0.40,0.16],[0.40,0.60]],[[0.40,0.60],[0.40,0]]],
+      "v": [[[0.06,0.60],[0.24,0],[0.42,0.60]]],
+      "w": [[[0.04,0.60],[0.16,0],[0.30,0.42],[0.44,0],[0.56,0.60]]],
+      "x": [[[0.06,0.60],[0.42,0]],[[0.42,0.60],[0.06,0]]],
+      "y": [[[0.06,0.60],[0.24,0.04]],[[0.42,0.60],[0.16,-0.28],[0.06,-0.24]]],
+      "z": [[[0.08,0.60],[0.42,0.60],[0.06,0],[0.44,0]]],
+      "A": [[[0.04,0],[0.28,0.96],[0.52,0]],[[0.12,0.34],[0.44,0.34]]],
+      "B": [[[0.08,0],[0.08,0.95],[0.36,0.95],[0.48,0.80],[0.48,0.62],[0.34,0.50],[0.08,0.50]],[[0.34,0.50],[0.50,0.38],[0.50,0.14],[0.36,0],[0.08,0]]],
+      "C": [[[0.50,0.80],[0.34,0.96],[0.14,0.82],[0.06,0.44],[0.14,0.12],[0.34,0],[0.50,0.16]]],
+      "L": [[[0.10,0.95],[0.10,0],[0.46,0]]],
+    };
+    const bank = {};
+    for (const [k, v] of Object.entries(raw)) bank[k] = [v];
+    return bank;
+  }
+
+  const CHAR_GROUPS = {
+    ru_low: "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+    ru_up: "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ",
+    digits: "0123456789.,!?:;-—+=*×÷()/\"«»%№•",
+    latin: "abcdefghijklmnopqrstuvwxyzABCL",
+  };
+  const ALL_CHARS = CHAR_GROUPS.ru_up + CHAR_GROUPS.ru_low + CHAR_GROUPS.digits + CHAR_GROUPS.latin;
+
+  // Deterministic PRNG (Mulberry32)
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function safeGet(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch { return fallback; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  let cfg = Object.assign({}, DEFAULT_CFG, safeGet(STORAGE_CFG, {}));
+  let glyphBank = safeGet(STORAGE_GLYPHS, null) || buildDefaultGlyphs();
+
+  let currentStrokes = [];
+  let part1Paper = [];
+  let part2Paper = [];
+  let previewMode = "all";
+  let showTravel = false;
+  let zoom = 1.0, panX = 0, panY = 0;
+  let isPanning = false, panStart = { x: 0, y: 0 };
+
+  let activeChar = "а";
+  let activeVarIdx = 0;
+  let isDrawingGlyph = false;
+  let activeGlyphStroke = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  // Theme
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    $("themeLabel").textContent = theme === "dark" ? "Тёмная тема" : "Светлая тема";
+    safeSet(STORAGE_THEME, theme);
+    drawPreview();
+  }
+
+  // Populate presets
+  const presetSel = $("paperPreset");
+  for (const [key, p] of Object.entries(PRESETS)) {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = p.name;
+    presetSel.appendChild(opt);
+  }
+
+  function glyphWidth(glyph) {
+    let minX = Infinity, maxX = -Infinity;
+    for (const st of glyph) {
+      for (const p of st) {
+        if (p[0] < minX) minX = p[0];
+        if (p[0] > maxX) maxX = p[0];
+      }
+    }
+    if (!isFinite(minX)) return 0.35;
+    return Math.max(0.24, maxX - minX + 0.12);
+  }
+
+  function generateLayout(text) {
+    const rng = mulberry32(cfg.random_seed | 0);
+    const randRange = (a, b) => a + rng() * (b - a);
+    const warnings = [];
+    const missing = new Set();
+
+    const scale = Math.max(0.5, cfg.font_height_mm);
+    const slant = Math.tan(cfg.slant_deg * Math.PI / 180);
+    const usableW = Math.max(10, cfg.paper_w - cfg.margin_left - cfg.margin_right);
+
+    let yCursor = cfg.paper_h - cfg.margin_top - scale * 0.95;
+    const xStart = cfg.margin_left;
+    const xMax = xStart + usableW;
+    const strokes = [];
+
+    function getVars(ch) {
+      return glyphBank[ch] || glyphBank[ch.toLowerCase()] || null;
+    }
+
+    function measureWord(word) {
+      let w = 0;
+      for (const ch of word) {
+        const vs = getVars(ch);
+        w += (vs ? glyphWidth(vs[0]) : 0.48) * scale * cfg.letter_spacing;
+      }
+      return w;
+    }
+
+    function emitWord(word, xPos, yBase, phase) {
+      let x = xPos;
+      for (const ch of word) {
+        const vs = getVars(ch);
+        if (!vs || !vs.length) {
+          missing.add(ch);
+          x += scale * 0.48 * cfg.letter_spacing;
+          continue;
+        }
+        const g = vs[Math.floor(rng() * vs.length)];
+        const gw = glyphWidth(g);
+        const cScale = scale * (1 + randRange(-cfg.jitter_scale_pct, cfg.jitter_scale_pct) / 100);
+        const jx = randRange(-cfg.jitter_xy_mm, cfg.jitter_xy_mm);
+        const jy = randRange(-cfg.jitter_xy_mm, cfg.jitter_xy_mm);
+        const wave = Math.sin(x * 0.08 + phase) * cfg.baseline_wave_mm;
+        let minX = Infinity;
+        for (const st of g) for (const p of st) if (p[0] < minX) minX = p[0];
+        if (!isFinite(minX)) minX = 0;
+
+        for (const st of g) {
+          if (st.length < 2) continue;
+          const out = st.map(([px, py]) => [
+            x + (px - minX) * cScale + py * cScale * slant + jx,
+            yBase + py * cScale + jy + wave,
+          ]);
+          strokes.push(out);
+        }
+        x += gw * scale * cfg.letter_spacing + randRange(-0.06, 0.06);
+      }
+      return x;
+    }
+
+    const lines = text.split(/\r?\n/);
+    for (const para of lines) {
+      if (yCursor < cfg.margin_bottom) {
+        warnings.push("Текст не влез по высоте листа");
+        break;
+      }
+      if (!para.trim()) { yCursor -= cfg.line_spacing_mm; continue; }
+      let xCursor = xStart;
+      let phase = randRange(0, Math.PI * 2);
+      const words = para.split(" ");
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        if (w === "") {
+          xCursor += scale * cfg.word_spacing * (1 + randRange(-cfg.word_space_jitter, cfg.word_space_jitter));
+          continue;
+        }
+        const ww = measureWord(w);
+        if (xCursor > xStart && xCursor + ww > xMax) {
+          xCursor = xStart;
+          yCursor -= cfg.line_spacing_mm;
+          phase = randRange(0, Math.PI * 2);
+          if (yCursor < cfg.margin_bottom) {
+            warnings.push("Текст не влез по высоте листа");
+            return { strokes, warnings };
+          }
+        }
+        xCursor = emitWord(w, xCursor, yCursor, phase);
+        if (i < words.length - 1) {
+          xCursor += scale * cfg.word_spacing * (1 + randRange(-cfg.word_space_jitter, cfg.word_space_jitter));
+        }
+      }
+      yCursor -= cfg.line_spacing_mm;
+    }
+
+    if (missing.size > 0) warnings.push("Нет букв: " + [...missing].sort().join(""));
+    return { strokes, warnings };
+  }
+
+  function splitStrokes(strokes) {
+    if (!cfg.split_enabled) return { p1: strokes, p2: [] };
+    const splitY = cfg.paper_h - cfg.split_y_mm;
+    const p1 = [], p2 = [];
+    for (const st of strokes) {
+      const avgY = st.reduce((s, p) => s + p[1], 0) / st.length;
+      if (avgY >= splitY) p1.push(st);
+      else p2.push(st.map(([x, y]) => [x, y + cfg.rail_shift_mm]));
+    }
+    return { p1, p2 };
+  }
+
+  function mapToBed(strokes) {
+    return strokes.map(st => st.map(([x, y]) => [
+      cfg.paper_origin_x + x - cfg.pen_offset_x,
+      cfg.paper_origin_y + y - cfg.pen_offset_y,
+    ]));
+  }
+
+  function getBedBounds(bedStrokes) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const st of bedStrokes) {
+      for (const [x, y] of st) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+    return { minX, maxX, minY, maxY };
+  }
+
+  function validateBed(bedStrokes) {
+    const errors = [];
+    if (cfg.z_draw <= 0) errors.push("ОПАСНО: Z рисования <= 0 мм!");
+    if (cfg.z_travel <= cfg.z_draw) errors.push("ОПАСНО: Z подъёма <= Z рисования!");
+    if (!bedStrokes.length) return errors;
+    const b = getBedBounds(bedStrokes);
+    const parts = [];
+    if (b.minX < 0) parts.push(`X=${b.minX.toFixed(1)} (левее 0)`);
+    if (b.maxX > cfg.bed_w) parts.push(`X=${b.maxX.toFixed(1)} (правее ${cfg.bed_w})`);
+    if (b.minY < 0) parts.push(`Y=${b.minY.toFixed(1)} (ближе 0)`);
+    if (b.maxY > cfg.bed_h) parts.push(`Y=${b.maxY.toFixed(1)} (дальше ${cfg.bed_h})`);
+    if (parts.length) {
+      errors.push(`Выход за стол: ${parts.join(", ")}`);
+    }
+    return errors;
+  }
+
+  function buildGcode(bedStrokes, label) {
+    const zDown = cfg.dry_run ? cfg.z_travel : cfg.z_draw;
+    const zUp = cfg.z_travel;
+    const zSafe = cfg.z_travel + Math.max(5, cfg.z_safe_extra);
+    const out = [
+      `; ===== A1 Mini Handwriter v${APP_VERSION} (${label}) =====`,
+      `; Mode: ${cfg.dry_run ? "DRY RUN (pen stays up)" : "DRAW"}`,
+      `; Bed: ${cfg.bed_w} x ${cfg.bed_h} mm | Z_draw=${zDown.toFixed(2)} | Z_travel=${zUp.toFixed(2)}`,
+      "G21",
+      "G90",
+    ];
+    if (cfg.disable_heaters) out.push("M104 S0", "M140 S0", "M106 S0");
+    if (cfg.disable_runout) out.push("M412 S0");
+    if (cfg.emit_home_xy) out.push("G28 X Y");
+    out.push(`G1 Z${zSafe.toFixed(2)} F${cfg.speed_z}`, "");
+
+    for (const st of bedStrokes) {
+      if (st.length < 2) continue;
+      out.push(`G1 Z${zUp.toFixed(2)} F${cfg.speed_z}`);
+      out.push(`G0 X${st[0][0].toFixed(3)} Y${st[0][1].toFixed(3)} F${cfg.speed_travel}`);
+      out.push(`G1 Z${zDown.toFixed(2)} F${cfg.speed_z}`);
+      for (let i = 1; i < st.length; i++) {
+        out.push(`G1 X${st[i][0].toFixed(3)} Y${st[i][1].toFixed(3)} F${cfg.speed_draw}`);
+      }
+    }
+    out.push("", `G1 Z${zSafe.toFixed(2)} F${cfg.speed_z}`);
+    out.push(`G0 X${(cfg.bed_w * 0.5).toFixed(1)} Y${Math.max(0, cfg.bed_h - 10).toFixed(1)} F${cfg.speed_travel}`);
+    out.push("M104 S0", "M140 S0", "M84");
+    return out.join("\n") + "\n";
+  }
+
+  function buildSvg(strokes) {
+    const lines = [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${cfg.paper_w}mm" height="${cfg.paper_h}mm" viewBox="0 0 ${cfg.paper_w} ${cfg.paper_h}">`,
+      `<rect width="${cfg.paper_w}" height="${cfg.paper_h}" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.4"/>`,
+    ];
+    for (const st of strokes) {
+      if (st.length < 2) continue;
+      const pts = st.map(([x, y]) => `${x.toFixed(2)},${(cfg.paper_h - y).toFixed(2)}`).join(" ");
+      lines.push(`<polyline points="${pts}" fill="none" stroke="#1d4ed8" stroke-width="0.38" stroke-linecap="round" stroke-linejoin="round"/>`);
+    }
+    lines.push("</svg>");
+    return lines.join("\n");
+  }
+
+  function downloadFile(content, filename, mime = "text/plain") {
+    const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+  }
+
+  function computeStats(strokes) {
+    let draw = 0, travel = 0, prev = null;
+    for (const st of strokes) {
+      if (st.length < 2) continue;
+      if (prev) travel += Math.hypot(st[0][0] - prev[0], st[0][1] - prev[1]);
+      for (let i = 1; i < st.length; i++) draw += Math.hypot(st[i][0] - st[i-1][0], st[i][1] - st[i-1][1]);
+      prev = st[st.length - 1];
+    }
+    const zMoves = strokes.length * 2 * Math.abs(cfg.z_travel - cfg.z_draw);
+    const min = draw / Math.max(100, cfg.speed_draw) + travel / Math.max(100, cfg.speed_travel) + zMoves / Math.max(100, cfg.speed_z);
+    return { count: strokes.length, draw, travel, min };
+  }
+
+  function syncUI() {
+    $("paperPreset").value = cfg.paper_preset;
+    $("inFontH").value = cfg.font_height_mm;
+    $("inLineSp").value = cfg.line_spacing_mm;
+    $("inLetterSp").value = cfg.letter_spacing;
+    $("inMarginL").value = cfg.margin_left;
+    $("inMarginR").value = cfg.margin_right;
+    $("inMarginT").value = cfg.margin_top;
+
+    $("slSlant").value = cfg.slant_deg; $("valSlant").textContent = `${cfg.slant_deg}°`;
+    $("slJitter").value = cfg.jitter_xy_mm; $("valJitter").textContent = `${Number(cfg.jitter_xy_mm).toFixed(2)} мм`;
+    $("slScale").value = cfg.jitter_scale_pct; $("valScale").textContent = `${cfg.jitter_scale_pct}%`;
+    $("slWave").value = cfg.baseline_wave_mm; $("valWave").textContent = `${Number(cfg.baseline_wave_mm).toFixed(2)} мм`;
+    $("inSeed").value = cfg.random_seed;
+
+    $("setBedW").value = cfg.bed_w;
+    $("setBedH").value = cfg.bed_h;
+    $("setPaperW").value = cfg.paper_w;
+    $("setPaperH").value = cfg.paper_h;
+    $("setOriginX").value = cfg.paper_origin_x;
+    $("setOriginY").value = cfg.paper_origin_y;
+    $("setOffX").value = cfg.pen_offset_x;
+    $("setOffY").value = cfg.pen_offset_y;
+    $("setZDraw").value = cfg.z_draw;
+    $("setZTravel").value = cfg.z_travel;
+    $("setZSafe").value = cfg.z_safe_extra;
+    $("setSpDraw").value = cfg.speed_draw;
+    $("setSpTravel").value = cfg.speed_travel;
+    $("setSpZ").value = cfg.speed_z;
+    $("setSplitEn").checked = cfg.split_enabled;
+    $("setSplitY").value = cfg.split_y_mm;
+    $("setRailShift").value = cfg.rail_shift_mm;
+    $("setDryRun").checked = cfg.dry_run;
+    $("setDisHeat").checked = cfg.disable_heaters;
+    $("setDisRunout").checked = cfg.disable_runout;
+    $("setHomeXY").checked = cfg.emit_home_xy;
+
+    const pill = $("modePill");
+    if (cfg.dry_run) {
+      pill.className = "mode-pill safe";
+      $("modePillText").textContent = "DRY RUN: ВКЛ";
+    } else {
+      pill.className = "mode-pill live";
+      $("modePillText").textContent = "БОЕВОЙ РЕЖИМ";
+    }
+  }
+
+  function refresh() {
+    const text = $("homeworkText").value;
+    $("charCountLbl").textContent = `${text.length} симв.`;
+    const res = generateLayout(text);
+    currentStrokes = res.strokes;
+    const sp = splitStrokes(currentStrokes);
+    part1Paper = sp.p1;
+    part2Paper = sp.p2;
+
+    const active = previewMode === "all" ? currentStrokes : (previewMode === "part1" ? part1Paper : part2Paper);
+    const st = computeStats(active);
+    $("statsBar").textContent = `Штрихов: ${st.count}  •  Письмо: ${Math.round(st.draw)} мм  •  ≈ ${st.min.toFixed(1)} мин  •  P1/P2: ${part1Paper.length}/${part2Paper.length}`;
+
+    const checkP1 = part1Paper.length ? validateBed(mapToBed(part1Paper)) : [];
+    const checkP2 = part2Paper.length ? validateBed(mapToBed(part2Paper)) : [];
+    const errs = previewMode === "all"
+      ? (checkP1.length ? [`P1: ${checkP1[0]}`] : (checkP2.length ? [`P2: ${checkP2[0]}`] : []))
+      : validateBed(mapToBed(active));
+    const pill = $("statusPill");
+    if (errs.length) {
+      pill.className = "status-pill err";
+      pill.textContent = errs[0];
+    } else if (res.warnings.length) {
+      pill.className = "status-pill warn";
+      pill.textContent = res.warnings[0];
+    } else {
+      pill.className = "status-pill";
+      pill.textContent = "В пределах стола A1 mini";
+    }
+    drawPreview();
+  }
+
+  function drawPreview() {
+    const canvas = $("previewCanvas");
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = 74;
+    const baseScale = Math.min((w - pad * 2) / Math.max(1, cfg.bed_w), (h - pad * 2) / Math.max(1, cfg.paper_h));
+    const scale = baseScale * zoom;
+    const cxMid = cfg.bed_w / 2;
+    const cyMid = cfg.paper_origin_y + cfg.paper_h / 2;
+
+    const toPx = (x, y) => [w / 2 + (x - cxMid) * scale + panX, h / 2 - (y - cyMid) * scale + panY];
+
+    // Paper shadow + body
+    const [px0, py0] = toPx(cfg.paper_origin_x, cfg.paper_origin_y);
+    const [px1, py1] = toPx(cfg.paper_origin_x + cfg.paper_w, cfg.paper_origin_y + cfg.paper_h);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.28)";
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = "#fdfdfb";
+    ctx.fillRect(px0, py1, px1 - px0, py0 - py1);
+    ctx.restore();
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px0, py1, px1 - px0, py0 - py1);
+
+    // Grid
+    if (cfg.grid_type === "cell") {
+      ctx.beginPath();
+      const step = Math.max(2, cfg.grid_step_mm);
+      for (let gx = 0; gx <= cfg.paper_w + 0.01; gx += step) {
+        const [x1, y1] = toPx(cfg.paper_origin_x + gx, cfg.paper_origin_y);
+        const [x2, y2] = toPx(cfg.paper_origin_x + gx, cfg.paper_origin_y + cfg.paper_h);
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      }
+      for (let gy = 0; gy <= cfg.paper_h + 0.01; gy += step) {
+        const [x1, y1] = toPx(cfg.paper_origin_x, cfg.paper_origin_y + gy);
+        const [x2, y2] = toPx(cfg.paper_origin_x + cfg.paper_w, cfg.paper_origin_y + gy);
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      }
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.22)";
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    } else if (cfg.grid_type === "lined") {
+      ctx.beginPath();
+      const step = Math.max(3, cfg.grid_step_mm);
+      for (let gy = step; gy < cfg.paper_h; gy += step) {
+        const [x1, y1] = toPx(cfg.paper_origin_x, cfg.paper_origin_y + gy);
+        const [x2, y2] = toPx(cfg.paper_origin_x + cfg.paper_w, cfg.paper_origin_y + gy);
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      }
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.34)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
+
+    // Red margin line
+    if (cfg.margin_right >= 15) {
+      const mx = cfg.paper_origin_x + cfg.paper_w - cfg.margin_right;
+      const [x1, y1] = toPx(mx, cfg.paper_origin_y);
+      const [x2, y2] = toPx(mx, cfg.paper_origin_y + cfg.paper_h);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // A1 mini bed border
+    const [bx0, by0] = toPx(0, 0);
+    const [bx1, by1] = toPx(cfg.bed_w, cfg.bed_h);
+    ctx.save();
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(bx0, by1, bx1 - bx0, by0 - by1);
+    ctx.restore();
+
+    ctx.fillStyle = "#10b981";
+    ctx.font = "700 11px Segoe UI, sans-serif";
+    ctx.fillText(`Стол A1 mini  ${cfg.bed_w}×${cfg.bed_h} мм`, bx0 + 4, by1 - 8);
+
+    // Реальная достижимая зона ручки (если задан pen_offset)
+    if (Math.abs(cfg.pen_offset_x) > 0.01 || Math.abs(cfg.pen_offset_y) > 0.01) {
+      const [rx0, ry0] = toPx(cfg.pen_offset_x, cfg.pen_offset_y);
+      const [rx1, ry1] = toPx(cfg.bed_w + cfg.pen_offset_x, cfg.bed_h + cfg.pen_offset_y);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(rx0, ry1, rx1 - rx0, ry0 - ry1);
+      ctx.restore();
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "700 10px Segoe UI, sans-serif";
+      ctx.fillText(`Зона ручки (offset ${cfg.pen_offset_x}, ${cfg.pen_offset_y})`, rx0 + 4, ry0 + 13);
+    }
+
+    // Split line
+    if (cfg.split_enabled) {
+      const sy = cfg.paper_origin_y + (cfg.paper_h - cfg.split_y_mm);
+      const [sx1, sy1] = toPx(cfg.paper_origin_x, sy);
+      const [sx2] = toPx(cfg.paper_origin_x + cfg.paper_w, sy);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#8b5cf6";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(sx1, sy1); ctx.lineTo(sx2, sy1); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#7c3aed";
+      ctx.font = "700 10px Segoe UI, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Линия сдвига (part1 / part2)", sx2 - 6, sy1 - 6);
+      ctx.textAlign = "left";
+    }
+
+    // Strokes
+    const groups = previewMode === "all"
+      ? [[part1Paper, "#1e40af"], [part2Paper, "#0f766e"]]
+      : (previewMode === "part1" ? [[part1Paper, "#1e40af"]] : [[part2Paper, "#0f766e"]]);
+
+    let prev = null;
+    if (showTravel) {
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = "rgba(100,116,139,0.45)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      for (const [grp] of groups) {
+        for (const st of grp) {
+          if (st.length < 2) continue;
+          if (prev) {
+            const [a0, a1] = toPx(cfg.paper_origin_x + prev[0], cfg.paper_origin_y + prev[1]);
+            const [b0, b1] = toPx(cfg.paper_origin_x + st[0][0], cfg.paper_origin_y + st[0][1]);
+            ctx.moveTo(a0, a1); ctx.lineTo(b0, b1);
+          }
+          prev = st[st.length - 1];
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const penPx = Math.max(0.95, Math.min(2.1, 0.34 * scale));
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = penPx;
+    for (const [grp, color] of groups) {
+      ctx.beginPath();
+      for (const st of grp) {
+        if (st.length < 2) continue;
+        const [x0, y0] = toPx(cfg.paper_origin_x + st[0][0], cfg.paper_origin_y + st[0][1]);
+        ctx.moveTo(x0, y0);
+        for (let i = 1; i < st.length; i++) {
+          const [xi, yi] = toPx(cfg.paper_origin_x + st[i][0], cfg.paper_origin_y + st[i][1]);
+          ctx.lineTo(xi, yi);
+        }
+      }
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+  }
+
+  // Handwriting Editor
+  function renderCharPalette() {
+    const filter = $("charFilter").value;
+    const list = filter === "all" ? ALL_CHARS : CHAR_GROUPS[filter];
+    $("glyphFilterCount").textContent = `${list.length}`;
+    const grid = $("charGrid");
+    grid.innerHTML = "";
+    for (const ch of list) {
+      const btn = document.createElement("button");
+      btn.className = "char-tile" + (ch === activeChar ? " active" : "");
+      btn.textContent = ch;
+      const cnt = (glyphBank[ch] || []).length;
+      if (cnt > 1) {
+        const badge = document.createElement("span");
+        badge.className = "var-count";
+        badge.textContent = cnt;
+        btn.appendChild(badge);
+      }
+      btn.addEventListener("click", () => {
+        activeChar = ch;
+        activeVarIdx = 0;
+        renderCharPalette();
+        drawGlyphCanvas();
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  function ensureVarList() {
+    if (!glyphBank[activeChar] || !glyphBank[activeChar].length) glyphBank[activeChar] = [[]];
+    if (activeVarIdx >= glyphBank[activeChar].length) activeVarIdx = 0;
+    return glyphBank[activeChar];
+  }
+
+  const gToPx = (x, y) => [55 + x * 280, 320 - y * 240];
+  const pxToG = (px, py) => [Number(((px - 55) / 280).toFixed(3)), Number(((320 - py) / 240).toFixed(3))];
+
+  function drawGlyphCanvas() {
+    const vs = ensureVarList();
+    $("glyphHeader").textContent = `Символ «${activeChar}»`;
+    $("glyphSub").textContent = `Вариант ${activeVarIdx + 1} из ${vs.length} • рисуй мышкой прямо на сетке`;
+
+    const c = $("glyphCanvas");
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    // Guides
+    const guides = [
+      [0.0, "#ef4444", []],
+      [0.62, "#2563eb", [6, 5]],
+      [1.0, "#10b981", [6, 5]],
+    ];
+    for (const [yv, col, dash] of guides) {
+      const [, py] = gToPx(0, yv);
+      ctx.save();
+      ctx.setLineDash(dash);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(c.width, py); ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (const xv of [0, 0.5]) {
+      const [px] = gToPx(xv, 0);
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, c.height); ctx.stroke();
+    }
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#0f172a";
+    for (const st of vs[activeVarIdx]) {
+      if (st.length < 2) continue;
+      ctx.beginPath();
+      const [x0, y0] = gToPx(st[0][0], st[0][1]);
+      ctx.moveTo(x0, y0);
+      for (let i = 1; i < st.length; i++) {
+        const [xi, yi] = gToPx(st[i][0], st[i][1]);
+        ctx.lineTo(xi, yi);
+      }
+      ctx.stroke();
+    }
+
+    if (activeGlyphStroke.length >= 2) {
+      ctx.strokeStyle = "#2563eb";
+      ctx.beginPath();
+      const [x0, y0] = gToPx(activeGlyphStroke[0][0], activeGlyphStroke[0][1]);
+      ctx.moveTo(x0, y0);
+      for (let i = 1; i < activeGlyphStroke.length; i++) {
+        const [xi, yi] = gToPx(activeGlyphStroke[i][0], activeGlyphStroke[i][1]);
+        ctx.lineTo(xi, yi);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function pointerPos(e, el) {
+    const r = el.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  // Wire events
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      $("view-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "workspace") drawPreview();
+      if (btn.dataset.tab === "glyphs") { renderCharPalette(); drawGlyphCanvas(); }
+    });
+  });
+
+  $("themeToggle").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  $("modePill").addEventListener("click", () => {
+    cfg.dry_run = !cfg.dry_run;
+    safeSet(STORAGE_CFG, cfg);
+    syncUI();
+    showToast(cfg.dry_run ? "DRY RUN включён — безопасно" : "Внимание: боевой режим письма!");
+  });
+
+  $("homeworkText").addEventListener("input", () => {
+    safeSet(STORAGE_TEXT, $("homeworkText").value);
+    refresh();
+  });
+  $("paperPreset").addEventListener("change", (e) => {
+    const p = PRESETS[e.target.value];
+    if (!p) return;
+    cfg.paper_preset = e.target.value;
+    cfg.paper_w = p.pw; cfg.paper_h = p.ph;
+    cfg.grid_type = p.gtype; cfg.grid_step_mm = p.gstep;
+    cfg.line_spacing_mm = p.lsp; cfg.font_height_mm = p.fh;
+    cfg.margin_left = p.ml; cfg.margin_right = p.mr;
+    cfg.paper_origin_x = Math.max(0, (cfg.bed_w - p.pw) / 2);
+    cfg.paper_origin_y = Math.min(0, cfg.bed_h - p.ph);
+    safeSet(STORAGE_CFG, cfg);
+    syncUI();
+    refresh();
+  });
+
+  const numBind = [
+    ["inFontH", "font_height_mm"], ["inLineSp", "line_spacing_mm"], ["inLetterSp", "letter_spacing"],
+    ["inMarginL", "margin_left"], ["inMarginR", "margin_right"], ["inMarginT", "margin_top"],
+    ["inSeed", "random_seed"], ["setBedW", "bed_w"], ["setBedH", "bed_h"],
+    ["setPaperW", "paper_w"], ["setPaperH", "paper_h"], ["setOriginX", "paper_origin_x"],
+    ["setOriginY", "paper_origin_y"], ["setOffX", "pen_offset_x"], ["setOffY", "pen_offset_y"],
+    ["setZDraw", "z_draw"], ["setZTravel", "z_travel"], ["setZSafe", "z_safe_extra"],
+    ["setSpDraw", "speed_draw"], ["setSpTravel", "speed_travel"], ["setSpZ", "speed_z"],
+    ["setSplitY", "split_y_mm"], ["setRailShift", "rail_shift_mm"],
+  ];
+  for (const [id, key] of numBind) {
+    $(id).addEventListener("input", () => {
+      const val = parseFloat($(id).value);
+      if (isFinite(val)) { cfg[key] = val; safeSet(STORAGE_CFG, cfg); refresh(); }
+    });
+  }
+
+  for (const [id, key] of [
+    ["slSlant", "slant_deg"], ["slJitter", "jitter_xy_mm"],
+    ["slScale", "jitter_scale_pct"], ["slWave", "baseline_wave_mm"],
+  ]) {
+    $(id).addEventListener("input", () => {
+      cfg[key] = parseFloat($(id).value);
+      safeSet(STORAGE_CFG, cfg);
+      syncUI();
+      refresh();
+    });
+  }
+
+  for (const [id, key] of [
+    ["setSplitEn", "split_enabled"], ["setDryRun", "dry_run"],
+    ["setDisHeat", "disable_heaters"], ["setDisRunout", "disable_runout"],
+    ["setHomeXY", "emit_home_xy"],
+  ]) {
+    $(id).addEventListener("change", () => {
+      cfg[key] = $(id).checked;
+      safeSet(STORAGE_CFG, cfg);
+      syncUI();
+      refresh();
+    });
+  }
+
+  $("btnShuffle").addEventListener("click", () => {
+    cfg.random_seed = Math.floor(Math.random() * 9998) + 1;
+    safeSet(STORAGE_CFG, cfg);
+    syncUI();
+    refresh();
+  });
+
+  document.querySelectorAll("[data-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      previewMode = btn.dataset.mode;
+      refresh();
+    });
+  });
+
+  $("btnToggleTravel").addEventListener("click", () => {
+    showTravel = !showTravel;
+    $("btnToggleTravel").classList.toggle("active", showTravel);
+    drawPreview();
+  });
+
+  function setZoom(z) {
+    zoom = Math.max(0.6, Math.min(5, z));
+    $("zoomLbl").textContent = `${Math.round(zoom * 100)}%`;
+    drawPreview();
+  }
+  $("btnZoomIn").addEventListener("click", () => setZoom(zoom * 1.25));
+  $("btnZoomOut").addEventListener("click", () => setZoom(zoom * 0.8));
+  $("btnZoomReset").addEventListener("click", () => { panX = 0; panY = 0; setZoom(1); });
+
+  const pc = $("previewCanvas");
+  pc.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    setZoom(zoom * (e.deltaY < 0 ? 1.15 : 0.87));
+  }, { passive: false });
+  pc.addEventListener("pointerdown", (e) => { isPanning = true; panStart = { x: e.clientX - panX, y: e.clientY - panY }; });
+  window.addEventListener("pointermove", (e) => {
+    if (!isPanning) return;
+    panX = e.clientX - panStart.x;
+    panY = e.clientY - panStart.y;
+    drawPreview();
+  });
+  window.addEventListener("pointerup", () => { isPanning = false; });
+  window.addEventListener("resize", drawPreview);
+
+  // Export
+  function exportPart(which) {
+    const strokes = which === "part1" ? part1Paper : (which === "part2" ? part2Paper : currentStrokes);
+    const fname = which === "part1" ? "homework_part1.gcode" : (which === "part2" ? "homework_part2.gcode" : "homework_full.gcode");
+    if (!strokes.length) { showToast("В этой части нет текста!"); return; }
+    const bed = mapToBed(strokes);
+    const errs = validateBed(bed);
+    if (errs.length) { showToast(errs[0]); return; }
+    downloadFile(buildGcode(bed, fname), fname);
+    showToast(`Скачан ${fname}`);
+  }
+  $("btnExportP1").addEventListener("click", () => exportPart("part1"));
+  $("btnExportP2").addEventListener("click", () => exportPart("part2"));
+  $("btnExportAll").addEventListener("click", () => exportPart("all"));
+  $("btnExportSvg").addEventListener("click", () => {
+    downloadFile(buildSvg(currentStrokes), "homework_preview.svg", "image/svg+xml");
+    showToast("Скачан SVG");
+  });
+
+  $("btnSaveCfg").addEventListener("click", () => {
+    safeSet(STORAGE_CFG, cfg);
+    showToast("Настройки сохранены");
+  });
+  $("btnResetCfg").addEventListener("click", () => {
+    cfg = Object.assign({}, DEFAULT_CFG);
+    safeSet(STORAGE_CFG, cfg);
+    syncUI(); refresh();
+    showToast("Сброшено по умолчанию");
+  });
+  $("btnCalibGcode").addEventListener("click", () => {
+    const s = 20;
+    const px = cfg.paper_origin_x + 20 - cfg.pen_offset_x;
+    const py = cfg.paper_origin_y + 20 - cfg.pen_offset_y;
+    const cx = Math.max(5, Math.min(cfg.bed_w - s - 5, px));
+    const cy = Math.max(5, Math.min(cfg.bed_h - s - 5, py));
+    const cal = [
+      [[cx, cy], [cx+s, cy], [cx+s, cy+s], [cx, cy+s], [cx, cy]],
+      [[cx+s/2, cy-3], [cx+s/2, cy+s+3]],
+      [[cx-3, cy+s/2], [cx+s+3, cy+s/2]],
+    ];
+    const errs = validateBed(cal);
+    if (errs.length) { showToast(errs[0]); return; }
+    downloadFile(buildGcode(cal, "Calibration 20x20mm (with pen offset)"), "calibration_box_20mm.gcode");
+    showToast("Скачан calibration_box_20mm.gcode");
+  });
+
+  // Glyph editor events
+  $("charFilter").addEventListener("change", renderCharPalette);
+  $("btnPrevVar").addEventListener("click", () => {
+    const vs = ensureVarList();
+    activeVarIdx = (activeVarIdx - 1 + vs.length) % vs.length;
+    drawGlyphCanvas();
+  });
+  $("btnNextVar").addEventListener("click", () => {
+    const vs = ensureVarList();
+    activeVarIdx = (activeVarIdx + 1) % vs.length;
+    drawGlyphCanvas();
+  });
+  $("btnAddVar").addEventListener("click", () => {
+    const vs = ensureVarList();
+    vs.push([]);
+    activeVarIdx = vs.length - 1;
+    safeSet(STORAGE_GLYPHS, glyphBank);
+    renderCharPalette();
+    drawGlyphCanvas();
+  });
+  $("btnUndoStroke").addEventListener("click", () => {
+    const vs = ensureVarList();
+    vs[activeVarIdx].pop();
+    safeSet(STORAGE_GLYPHS, glyphBank);
+    drawGlyphCanvas(); refresh();
+  });
+  $("btnClearVar").addEventListener("click", () => {
+    const vs = ensureVarList();
+    vs[activeVarIdx] = [];
+    safeSet(STORAGE_GLYPHS, glyphBank);
+    drawGlyphCanvas(); refresh();
+  });
+  $("btnDelVar").addEventListener("click", () => {
+    const vs = ensureVarList();
+    if (vs.length <= 1) vs[0] = [];
+    else { vs.splice(activeVarIdx, 1); activeVarIdx = Math.max(0, activeVarIdx - 1); }
+    safeSet(STORAGE_GLYPHS, glyphBank);
+    renderCharPalette(); drawGlyphCanvas(); refresh();
+  });
+  $("btnSaveProfile").addEventListener("click", () => {
+    safeSet(STORAGE_GLYPHS, glyphBank);
+    downloadFile(JSON.stringify(glyphBank), "my_handwriting.json", "application/json");
+    showToast("Почерк сохранён в my_handwriting.json");
+  });
+  $("btnLoadProfile").addEventListener("click", () => $("fileLoadProfile").click());
+  $("fileLoadProfile").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        for (const [ch, vs] of Object.entries(parsed)) {
+          if (Array.isArray(vs) && vs.length) glyphBank[ch] = vs;
+        }
+        safeSet(STORAGE_GLYPHS, glyphBank);
+        renderCharPalette(); drawGlyphCanvas(); refresh();
+        showToast("Профиль почерка загружен!");
+      } catch { showToast("Ошибка чтения JSON"); }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  const gc = $("glyphCanvas");
+  gc.addEventListener("pointerdown", (e) => {
+    isDrawingGlyph = true;
+    const [x, y] = pointerPos(e, gc);
+    activeGlyphStroke = [pxToG(x, y)];
+    gc.setPointerCapture(e.pointerId);
+  });
+  gc.addEventListener("pointermove", (e) => {
+    if (!isDrawingGlyph) return;
+    const [x, y] = pointerPos(e, gc);
+    const pt = pxToG(x, y);
+    const last = activeGlyphStroke[activeGlyphStroke.length - 1];
+    if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) >= 0.015) {
+      activeGlyphStroke.push(pt);
+      drawGlyphCanvas();
+    }
+  });
+  gc.addEventListener("pointerup", () => {
+    if (!isDrawingGlyph) return;
+    isDrawingGlyph = false;
+    if (activeGlyphStroke.length >= 2) {
+      ensureVarList()[activeVarIdx].push(activeGlyphStroke);
+      safeSet(STORAGE_GLYPHS, glyphBank);
+      refresh();
+    }
+    activeGlyphStroke = [];
+    drawGlyphCanvas();
+  });
+
+  $("btnAlignTop").addEventListener("click", () => {
+    cfg.paper_origin_x = Math.max(0, (cfg.bed_w - cfg.paper_w) / 2);
+    cfg.paper_origin_y = cfg.bed_h - cfg.paper_h;
+    safeSet(STORAGE_CFG, cfg); syncUI(); refresh();
+    showToast("Верх листа прижат к дальнему краю (Y=180)");
+  });
+  $("btnAlignCenter").addEventListener("click", () => {
+    cfg.paper_origin_x = (cfg.bed_w - cfg.paper_w) / 2;
+    cfg.paper_origin_y = (cfg.bed_h - cfg.paper_h) / 2;
+    safeSet(STORAGE_CFG, cfg); syncUI(); refresh();
+    showToast("Лист отцентрирован по столу");
+  });
+  $("btnAlignFront").addEventListener("click", () => {
+    cfg.paper_origin_x = 0;
+    cfg.paper_origin_y = 0;
+    safeSet(STORAGE_CFG, cfg); syncUI(); refresh();
+    showToast("Лист прижат к левому ближнему углу (0, 0)");
+  });
+
+  // Restore saved homework text & custom sample template
+  const savedSample = safeGet(STORAGE_SAMPLE_TEXT, DEFAULT_SAMPLE_TEXT);
+  $("inSampleText").value = typeof savedSample === "string" ? savedSample : DEFAULT_SAMPLE_TEXT;
+  const savedText = safeGet(STORAGE_TEXT, null);
+  if (typeof savedText === "string") {
+    $("homeworkText").value = savedText;
+  }
+
+  $("inSampleText").addEventListener("input", () => {
+    safeSet(STORAGE_SAMPLE_TEXT, $("inSampleText").value);
+  });
+  $("btnInsertSample").addEventListener("click", () => {
+    const sample = $("inSampleText").value || DEFAULT_SAMPLE_TEXT;
+    $("homeworkText").value = sample;
+    safeSet(STORAGE_TEXT, sample);
+    refresh();
+    showToast("Вставлен тестовый текст");
+  });
+  $("btnResetSample").addEventListener("click", () => {
+    $("inSampleText").value = DEFAULT_SAMPLE_TEXT;
+    safeSet(STORAGE_SAMPLE_TEXT, DEFAULT_SAMPLE_TEXT);
+    showToast("Шаблон тестового текста сброшен");
+  });
+
+  // Init
+  applyTheme(safeGet(STORAGE_THEME, "dark"));
+  syncUI();
+  refresh();
+  renderCharPalette();
+})();
+</script>
+</body>
+</html>
