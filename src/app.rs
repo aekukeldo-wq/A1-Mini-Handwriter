@@ -83,7 +83,7 @@ impl HandwriterApp {
                 "homework_part2.gcode",
                 filter_strokes(&self.cached_strokes, ViewMode::Part2),
             ),
-            None => (
+            _ => (
                 "Full Sheet",
                 "homework_full.gcode",
                 filter_strokes(&self.cached_strokes, ViewMode::All),
@@ -336,7 +336,7 @@ impl eframe::App for HandwriterApp {
                 Color32::from_rgb(226, 232, 240)
             };
             painter.rect_filled(bed_rect, 4.0, bed_fill);
-            painter.rect_stroke(bed_rect, 4.0, Stroke::new(1.5, Color32::from_rgb(100, 116, 139)));
+            painter.rect_stroke(bed_rect, 4.0, Stroke::new(1.5_f32, Color32::from_rgb(100, 116, 139)));
 
             // Paper rectangle
             let p_tl = bed_to_screen(cfg.paper_origin_x, cfg.paper_origin_y + cfg.paper_h);
@@ -346,7 +346,7 @@ impl eframe::App for HandwriterApp {
             painter.rect_stroke(
                 paper_rect,
                 1.0,
-                Stroke::new(1.2, Color32::from_rgb(148, 163, 184)),
+                Stroke::new(1.2_f32, Color32::from_rgb(148, 163, 184)),
             );
 
             // Notebook grid (cell or lined)
@@ -361,7 +361,7 @@ impl eframe::App for HandwriterApp {
                             cfg.paper_origin_x + x,
                             cfg.paper_origin_y + cfg.paper_h,
                         );
-                        painter.line_segment([a, b], Stroke::new(0.6, grid_col));
+                        painter.line_segment([a, b], Stroke::new(0.6_f32, grid_col));
                         x += step;
                     }
                     let mut y = step;
@@ -371,7 +371,7 @@ impl eframe::App for HandwriterApp {
                             cfg.paper_origin_x + cfg.paper_w,
                             cfg.paper_origin_y + y,
                         );
-                        painter.line_segment([a, b], Stroke::new(0.6, grid_col));
+                        painter.line_segment([a, b], Stroke::new(0.6_f32, grid_col));
                         y += step;
                     }
                 }
@@ -383,7 +383,7 @@ impl eframe::App for HandwriterApp {
                             cfg.paper_origin_x + cfg.paper_w,
                             cfg.paper_origin_y + y,
                         );
-                        painter.line_segment([a, b], Stroke::new(0.7, grid_col));
+                        painter.line_segment([a, b], Stroke::new(0.7_f32, grid_col));
                         y += step;
                     }
                 }
@@ -394,14 +394,14 @@ impl eframe::App for HandwriterApp {
             let reach_tl = bed_to_screen(cfg.pen_offset_x, cfg.bed_h + cfg.pen_offset_y);
             let reach_br = bed_to_screen(cfg.bed_w + cfg.pen_offset_x, cfg.pen_offset_y);
             let reach_rect = Rect::from_two_pos(reach_tl, reach_br);
-            draw_dashed_rect(&painter, reach_rect, Stroke::new(1.5, warn_orange), 7.0, 5.0);
+            draw_dashed_rect(&painter, reach_rect, Stroke::new(1.5_f32, warn_orange), 7.0, 5.0);
 
             // Split line
             if cfg.split_enabled {
                 let sy = cfg.bed_h - cfg.split_y_mm;
                 let a = bed_to_screen(0.0, sy);
                 let b = bed_to_screen(cfg.bed_w, sy);
-                painter.line_segment([a, b], Stroke::new(1.2, cyan));
+                painter.line_segment([a, b], Stroke::new(1.2_f32, cyan));
             }
 
             // Render strokes
@@ -736,7 +736,7 @@ impl HandwriterApp {
         let (rect, resp) = ui.allocate_exact_size(Vec2::splat(side), Sense::drag());
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 6.0, Color32::from_rgb(252, 252, 248));
-        painter.rect_stroke(rect, 6.0, Stroke::new(1.0, Color32::GRAY));
+        painter.rect_stroke(rect, 6.0, Stroke::new(1.0_f32, Color32::GRAY));
 
         // Baseline & x-height guides
         let to_screen = |gx: f32, gy: f32| -> Pos2 {
@@ -753,11 +753,11 @@ impl HandwriterApp {
 
         painter.line_segment(
             [to_screen(-0.1, 0.0), to_screen(0.8, 0.0)],
-            Stroke::new(1.0, Color32::from_rgb(220, 38, 38)),
+            Stroke::new(1.0_f32, Color32::from_rgb(220, 38, 38)),
         );
         painter.line_segment(
             [to_screen(-0.1, 0.95), to_screen(0.8, 0.95)],
-            Stroke::new(0.8, Color32::from_rgb(148, 163, 184)),
+            Stroke::new(0.8_f32, Color32::from_rgb(148, 163, 184)),
         );
 
         // Draw existing glyph strokes
@@ -772,7 +772,7 @@ impl HandwriterApp {
                 for w in st.windows(2) {
                     painter.line_segment(
                         [to_screen(w[0][0], w[0][1]), to_screen(w[1][0], w[1][1])],
-                        Stroke::new(2.2, Color32::from_rgb(29, 78, 216)),
+                        Stroke::new(2.2_f32, Color32::from_rgb(29, 78, 216)),
                     );
                 }
             }
@@ -813,7 +813,7 @@ impl HandwriterApp {
         for w in self.active_stroke.windows(2) {
             painter.line_segment(
                 [to_screen(w[0][0], w[0][1]), to_screen(w[1][0], w[1][1])],
-                Stroke::new(2.5, accent),
+                Stroke::new(2.5_f32, accent),
             );
         }
 
