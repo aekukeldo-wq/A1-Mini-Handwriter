@@ -1,0 +1,44 @@
+name: Build & Auto-Release EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build A1MiniHandwriter.exe
+        run: pyinstaller --noconfirm a1mini_handwriter.spec
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: A1MiniHandwriter-Windows-x64
+          path: dist/A1MiniHandwriter.exe
+
+      - name: Auto-create/update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.2
+          name: A1 Mini Handwriter v3.2
+          body: Автоматическая сборка Windows EXE с иконкой.
+          files: dist/A1MiniHandwriter.exe
+          make_latest: true
