@@ -1,0 +1,23 @@
+[package]
+name = "a1mini-handwriter"
+version = "4.0.0"
+edition = "2021"
+description = "Native Rust Handwriting G-code Studio for Bambu Lab A1 mini"
+
+[dependencies]
+eframe = "0.29"
+egui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+directories = "5"
+rfd = "0.15"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[build-dependencies]
+winres = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
