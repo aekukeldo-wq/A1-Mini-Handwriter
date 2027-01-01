@@ -20,6 +20,20 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
 
+      - name: Compute new version
+        id: ver
+        shell: bash
+        run: |
+          V="4.1.${{ github.run_number }}"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+
+      - name: Update installer version
+        shell: pwsh
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          (Get-Content installer\A1MiniHandwriter.iss) -replace 'AppVersion=.*', "AppVersion=$v" -replace 'AppVerName=.*', "AppVerName=A1 Mini Handwriter v$v" | Set-Content installer\A1MiniHandwriter.iss -Encoding UTF8
+
       - name: Build release EXE
         run: cargo build --release
 
@@ -36,17 +50,13 @@ jobs:
           }
           & $iscc installer\A1MiniHandwriter.iss
 
-      - name: Upload Installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: A1MiniHandwriter-Setup-Windows-x64
-          path: dist/A1MiniHandwriter_Setup.exe
+      - name: Rename Setup with version
+        shell: pwsh
+        run: Copy-Item dist/A1MiniHandwriter_Setup.exe "dist/A1MiniHandwriter_v${{ steps.ver.outputs.version }}_Setup.exe" -Force
 
-      - name: Auto-create/update GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v4.0
-          name: A1 Mini Handwriter v4.0 (Rust Installer)
-          body: Установщик Windows для чистого Rust-приложения (eframe/egui, 0% HTML). При обновлении ставится поверх прошлой версии — все настройки и почерк сохраняются.
-          files: dist/A1MiniHandwriter_Setup.exe
-          make_latest: true
+      - name: Create NEW GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" "dist/A1MiniHandwriter_v${{ steps.ver.outputs.version }}_Setup.exe" --title "A1 Mini Handwriter ${{ steps.ver.outputs.tag }}" --notes "Rust native installer (eframe/egui, 0% HTML). Updates in place without resetting settings." --latest
