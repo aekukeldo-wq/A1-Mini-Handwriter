@@ -3,7 +3,8 @@
 """
 A1 Mini Handwriter v3.2 - Native Desktop Entry Point.
 Uses pywebview (Edge WebView2 on Windows) with custom icon.ico
-and persistent localStorage in %LOCALAPPDATA%\A1MiniHandwriter.
+and a stable %LOCALAPPDATA% path so localStorage NEVER resets
+across restarts or .exe updates.
 """
 
 import os
@@ -23,15 +24,30 @@ def resource_path(*parts: str) -> str:
     return os.path.join(base, *parts)
 
 
-def get_storage_dir() -> str:
-    """Return a writable per-user directory for WebView2 localStorage."""
+def get_app_data_dir() -> str:
+    """Return a fixed per-user data directory that survives .exe updates."""
     if sys.platform.startswith("win"):
         root = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
     else:
         root = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
-    path = os.path.join(root, "A1MiniHandwriter", "webview")
+    path = os.path.join(root, "A1MiniHandwriter")
     os.makedirs(path, exist_ok=True)
     return path
+
+
+def get_stable_html_path(bundled_html: str) -> str:
+    """
+    Copy ui/app.html into a fixed path so the file:// origin does NOT change
+    when PyInstaller unpacks into a random Temp\\_MEIxxxxx folder.
+    """
+    stable_ui_dir = os.path.join(get_app_data_dir(), "ui")
+    os.makedirs(stable_ui_dir, exist_ok=True)
+    stable_html = os.path.join(stable_ui_dir, "app.html")
+    try:
+        shutil.copyfile(bundled_html, stable_html)
+        return stable_html
+    except OSError:
+        return bundled_html
 
 
 def set_windows_app_id() -> None:
@@ -70,12 +86,15 @@ def launch_fallback(url: str) -> None:
 
 def main() -> None:
     set_windows_app_id()
-    html_path = resource_path("ui", "app.html")
+    bundled_html = resource_path("ui", "app.html")
     icon_path = resource_path("assets", "icon.ico")
 
-    if not os.path.exists(html_path):
-        raise FileNotFoundError(f"UI file not found: {html_path}")
+    if not os.path.exists(bundled_html):
+        raise FileNotFoundError(f"UI file not found: {bundled_html}")
 
+    html_path = get_stable_html_path(bundled_html)
+    storage_dir = os.path.join(get_app_data_dir(), "webview")
+    os.makedirs(storage_dir, exist_ok=True)
     url = pathlib.Path(html_path).resolve().as_uri()
 
     try:
@@ -94,7 +113,7 @@ def main() -> None:
             gui="edgechromium" if sys.platform.startswith("win") else None,
             icon=icon_path if os.path.exists(icon_path) else None,
             private_mode=False,
-            storage_path=get_storage_dir(),
+            storage_path=storage_dir,
         )
     except ImportError:
         launch_fallback(url)
