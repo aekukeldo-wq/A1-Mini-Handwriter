@@ -339,3 +339,49 @@ pub fn build_calibration_box(cfg: &AppConfig) -> String {
     };
     build_gcode(&[&cal], cfg, "Calibration 20x20mm (with pen offset)")
 }
+
+
+pub struct GcodeStats {
+    pub draw_mm: f32,
+    pub est_min: f32,
+    pub p1_count: usize,
+    pub p2_count: usize,
+}
+
+pub fn compute_stats(strokes: &[BedStroke], cfg: &AppConfig) -> GcodeStats {
+    let mut draw_mm = 0.0f32;
+    let mut travel_mm = 0.0f32;
+    let mut p1_count = 0usize;
+    let mut p2_count = 0usize;
+    let mut prev: Option<[f32; 2]> = None;
+
+    for s in strokes {
+        if s.part == 1 {
+            p1_count += 1;
+        } else {
+            p2_count += 1;
+        }
+        if let Some(p0) = s.points.first() {
+            if let Some(pr) = prev {
+                travel_mm += ((p0[0] - pr[0]).powi(2) + (p0[1] - pr[1]).powi(2)).sqrt();
+            }
+        }
+        for w in s.points.windows(2) {
+            draw_mm += ((w[1][0] - w[0][0]).powi(2) + (w[1][1] - w[0][1]).powi(2)).sqrt();
+        }
+        if let Some(last) = s.points.last() {
+            prev = Some(*last);
+        }
+    }
+    let sd = cfg.speed_draw.max(100.0);
+    let st = cfg.speed_travel.max(100.0);
+    let sz = cfg.speed_z.max(100.0);
+    let z_lifts = strokes.len() as f32 * 2.0 * (cfg.z_travel - cfg.z_draw).abs();
+    let est_min = draw_mm / sd + travel_mm / st + z_lifts / sz;
+    GcodeStats {
+        draw_mm,
+        est_min,
+        p1_count,
+        p2_count,
+    }
+}

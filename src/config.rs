@@ -228,7 +228,7 @@ impl Default for SavedState {
             cfg: AppConfig::default(),
             text: DEFAULT_SAMPLE_TEXT.to_string(),
             sample_text: DEFAULT_SAMPLE_TEXT.to_string(),
-            dark_theme: true,
+            dark_theme: false,
         }
     }
 }

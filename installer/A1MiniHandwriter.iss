@@ -2,8 +2,8 @@
 [Setup]
 AppId={{8F4E2A91-6C3D-4B18-9F52-7D3A1C9E4020}
 AppName=A1 Mini Handwriter
-AppVersion=4.0
-AppVerName=A1 Mini Handwriter v4.0
+AppVersion=4.1
+AppVerName=A1 Mini Handwriter v4.1
 AppPublisher=A1 Mini Handwriter
 DefaultDirName={localappdata}\Programs\A1 Mini Handwriter
 DefaultGroupName=A1 Mini Handwriter

@@ -48,7 +48,7 @@ fn main() -> eframe::Result<()> {
     let mut viewport = ViewportBuilder::default()
         .with_inner_size([1320.0, 820.0])
         .with_min_inner_size([960.0, 620.0])
-        .with_title("A1 Mini Handwriter v4.0");
+        .with_title("A1 Mini Handwriter v4.1");
     if let Some(icon) = load_window_icon() {
         viewport = viewport.with_icon(icon);
     }
@@ -57,7 +57,7 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
     eframe::run_native(
-        "A1 Mini Handwriter v4.0",
+        "A1 Mini Handwriter v4.1",
         options,
         Box::new(|cc| {
             configure_cyrillic_font(&cc.egui_ctx);
